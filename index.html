@@ -214,6 +214,15 @@ em { font-family: var(--accent); font-weight: 400; letter-spacing: -.065em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+.seasonal { background: var(--navy-raised); border-block: 1px solid var(--line-dark); }
+.seasonal[data-season="winter"] { background: radial-gradient(ellipse at 90% 0%, #1b4a62 0%, var(--navy-raised) 58%); }
+.seasonal .split-heading > p { color: var(--silver); }
+.seasonal .service-grid { border-color: var(--line-dark); }
+.seasonal .service-card { border-color: var(--line-dark); display: flex; flex-direction: column; align-items: flex-start; }
+.seasonal .service-card:hover { background: #142b3f; }
+.seasonal .service-card h3 { margin-top: 0; }
+.seasonal .service-card p { color: var(--silver); }
+.seasonal .service-card a { color: var(--cyan); display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: auto; padding-top: .65rem; }
 </style>
   
 </head>
@@ -226,6 +235,7 @@ em { font-family: var(--accent); font-weight: 400; letter-spacing: -.065em; }
       <nav aria-label="Main navigation" id="site-nav">
         <a href="#services">Services</a>
         <a href="#finder">Service finder</a>
+        <a href="#seasonal">Seasonal</a>
         <a href="#approach">Approach</a>
         <a class="button button-outline nav-cta" href="#contact">Start a brief</a>
       </nav>
@@ -271,6 +281,35 @@ em { font-family: var(--accent); font-weight: 400; letter-spacing: -.065em; }
       </div>
     </section>
 
+    <section class="seasonal section-pad" id="seasonal" aria-labelledby="seasonal-title">
+      <div class="shell">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="eyebrow"><span></span> Seasonal planning</p>
+            <h2 id="seasonal-title">Ready for your <em>busy season?</em></h2>
+          </div>
+          <p>Get your website, customer support, and workflows ready for your next busy period.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <h3>Holiday and seasonal campaigns</h3>
+            <p>Build a landing page and a set of social posts for your next promotion.</p>
+            <a href="#finder" data-seasonal-challenge="seasonal-campaign">Plan a campaign</a>
+          </article>
+          <article class="service-card">
+            <h3>Busy-season support</h3>
+            <p>Answer common questions, capture inquiries, and route urgent requests to your team.</p>
+            <a href="#finder" data-seasonal-challenge="peak-support">Get ready for a rush</a>
+          </article>
+          <article class="service-card">
+            <h3>New-year workflow cleanup</h3>
+            <p>Reduce manual tasks by connecting your CRM, reporting, and follow-ups.</p>
+            <a href="#finder" data-seasonal-challenge="workflow-reset">Clean up workflows</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="finder section-pad" id="finder" aria-labelledby="finder-title">
       <div class="shell">
         <div class="section-heading finder-heading">
@@ -291,6 +330,9 @@ em { font-family: var(--accent); font-weight: 400; letter-spacing: -.065em; }
                 <label class="challenge"><input type="checkbox" value="reach"><span>Reach more of the right customers</span></label>
                 <label class="challenge"><input type="checkbox" value="tools"><span>Connect tools and reduce handoffs</span></label>
                 <label class="challenge"><input type="checkbox" value="followup"><span>Keep up with leads and follow-ups</span></label>
+                <label class="challenge"><input type="checkbox" value="seasonal-campaign"><span>Plan a seasonal campaign</span></label>
+                <label class="challenge"><input type="checkbox" value="peak-support"><span>Handle a busy-season rush</span></label>
+                <label class="challenge"><input type="checkbox" value="workflow-reset"><span>Clean up workflows for the new year</span></label>
               </div>
             </fieldset>
             <div class="finder-actions">
@@ -470,7 +512,10 @@ const challengeServices = {
   app: ['app'],
   reach: ['marketing'],
   tools: ['connect'],
-  followup: ['connect', 'ai']
+  followup: ['connect', 'ai'],
+  'seasonal-campaign': ['marketing', 'web'],
+  'peak-support': ['ai', 'connect'],
+  'workflow-reset': ['rpa', 'connect']
 };
 
 function recommend(challenges) {
@@ -586,6 +631,22 @@ finderForm.addEventListener('submit', event => {
   showRecommendations(challenges);
 });
 document.getElementById('find-submit').disabled = false;
+
+const seasonal = document.getElementById('seasonal');
+const month = new Date().getMonth();
+if (month === 11 || month < 2) seasonal.dataset.season = 'winter';
+
+seasonal.querySelectorAll('[data-seasonal-challenge]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const input = challengeInputs.find((challenge) => challenge.value === link.dataset.seasonalChallenge);
+    if (!input) return;
+    event.preventDefault();
+    input.checked = true;
+    clearFinder.disabled = false;
+    showRecommendations(selectedChallenges());
+  });
+});
 
 const briefForm = document.getElementById('brief-form');
 const serviceField = document.getElementById('brief-service');
